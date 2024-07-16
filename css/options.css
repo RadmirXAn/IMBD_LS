@@ -1,0 +1,39 @@
+html *
+{
+   font-size: 1em !important;
+   color: black !important;
+   font-family: Arial !important;
+}
+
+body{
+	padding: 0px;
+	margin: 0px;
+	background-color: white;
+}
+
+.container{
+	padding-top: 25px;
+}
+
+.input{
+	padding: 5px;
+}
+
+input{
+	box-sizing: border-box;
+	width: 100%;
+	background-color: white;
+}
+
+input[type="color"]{
+	padding: 0;
+	border: none;
+}
+
+#a{
+	display: None;
+}
+
+#open{
+	display: None;
+}

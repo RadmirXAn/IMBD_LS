@@ -1,0 +1,25 @@
+html *
+{
+   font-size: 1em !important;
+   color: white !important;
+   font-family: Arial !important;
+}
+
+body{
+	padding: 0px;
+	margin: 0px;
+	background-color: rgba(0,0,0,0.5);
+}
+
+.info{
+	padding-top: 25px;
+}
+
+.info > div{
+	background: black;
+	padding: 5px;
+}
+
+.info > img{
+	width: 100%;
+}
