@@ -16,9 +16,9 @@
     "background": {
       "scripts": ["./js/background_script.js"]
     },
-    "permissions": [ "https://www.imdb.com/*", "activeTab", "webNavigation" ],
+    "permissions": [ "https://www.imdb.com/*", "https://api.graphql.imdb.com/*", "activeTab", "webNavigation" ],
     "browser_action": {
-      "default_icon": "./img/16.png",
+      "default_icon": "./img/128.png",
 	  "default_title": "IMBD LS",
       "default_popup": "popup.html"
     },
