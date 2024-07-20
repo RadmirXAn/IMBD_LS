@@ -66,19 +66,19 @@ function drawColor(data, lsData){
 
 function  getLS(data){
 
-	var xhr = new XMLHttpRequest();
-	xhr.open("POST","https://api.graphql.imdb.com/");
-	xhr.setRequestHeader('Accept', 'application/graphql+json, application/json');
-	xhr.setRequestHeader("Content-Type", "application/json");
-	xhr.onreadystatechange = function() {
+	// var xhr = new XMLHttpRequest();
+	// xhr.open("POST","https://api.graphql.imdb.com/");
+	// xhr.setRequestHeader('Accept', 'application/graphql+json, application/json');
+	// xhr.setRequestHeader("Content-Type", "application/json");
+	// xhr.onreadystatechange = function() {
 		
-		if (this.readyState == 4 && this.status == 200) {
-			console.log([data.ls,this.status]);
-		  //drawColor(data,parseDataLS(this.responseText));
-		}
-	};
+	// 	if (this.readyState == 4 && this.status == 200) {
+	// 		console.log([data.ls,this.status]);
+	// 	  //drawColor(data,parseDataLS(this.responseText));
+	// 	}
+	// };
 
-	xhr.send("{\"query\":\"mutation StartListExport($listId: ID!) {\\n  createListExport(input: {listId: $listId}) {\\n    status {\\n      id\\n    }\\n  }\\n}\",\"operationName\":\"StartListExport\",\"variables\":{\"listId\":\""+data.ls+"\"}}");
+	// xhr.send("{\"query\":\"mutation StartListExport($listId: ID!) {\\n  createListExport(input: {listId: $listId}) {\\n    status {\\n      id\\n    }\\n  }\\n}\",\"operationName\":\"StartListExport\",\"variables\":{\"listId\":\""+data.ls+"\"}}");
 
 	console.log(data.ls);
 
