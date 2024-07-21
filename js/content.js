@@ -1,3 +1,5 @@
+let ExportDetailEdges;
+
 function splitCSV(csv){
 	var e = '"';
 	var s = ",";
@@ -45,12 +47,19 @@ function findDivParentAndColor(element, color){
 				element.style.backgroundColor = color;
 			}
 		}
-	}else{
+	}else if(element.tagName=="LI"){
+		element.style.backgroundColor = color;
+	}
+	else{
 		findDivParentAndColor(element.parentNode, color);
 	}
 }
 
 function drawColor(data, lsData){
+
+	console.log(data);
+	console.log(lsData);
+
 	for(var i=0; i<lsData.length; i++){
 		var url = lsData[i]['URL'];
 		var title = url.match(/\/title\/tt[^\/]*.?/)[0];
@@ -66,28 +75,49 @@ function drawColor(data, lsData){
 
 function  getLS(data){
 
-	// var xhr = new XMLHttpRequest();
-	// xhr.open("POST","https://api.graphql.imdb.com/");
-	// xhr.setRequestHeader('Accept', 'application/graphql+json, application/json');
-	// xhr.setRequestHeader("Content-Type", "application/json");
-	// xhr.onreadystatechange = function() {
-		
-	// 	if (this.readyState == 4 && this.status == 200) {
-	// 		console.log([data.ls,this.status]);
-	// 	  //drawColor(data,parseDataLS(this.responseText));
-	// 	}
-	// };
+	console.log(ExportDetailEdges);
+	console.log(data);
 
-	// xhr.send("{\"query\":\"mutation StartListExport($listId: ID!) {\\n  createListExport(input: {listId: $listId}) {\\n    status {\\n      id\\n    }\\n  }\\n}\",\"operationName\":\"StartListExport\",\"variables\":{\"listId\":\""+data.ls+"\"}}");
+	for(key in ExportDetailEdges){
+		let ExportDetailEdge = ExportDetailEdges[key];
+		let status = ExportDetailEdge.node.status.id;
+		if(status=="READY"){
+			let metadata = ExportDetailEdge.node.listExportMetadata;
+			if(metadata.id == data.ls){
+				let resultUrl = ExportDetailEdge.node.resultUrl;
+				console.log(resultUrl);
 
-	console.log(data.ls);
+				var xhr = new XMLHttpRequest();
+				xhr.open("GET",resultUrl);
+				xhr.onreadystatechange = function() {
+					if (this.readyState == 4 && this.status == 200) {
+					  drawColor(data,parseDataLS(this.responseText));
+					}
+				};
+				xhr.send();
+
+				break;
+			}
+		}
+	}
 
 }
 
-window.onload = function(){
+window.onload = async function(){
 	if(window.location.href.indexOf("https://www.imdb.com/name/nm")!=-1){
+
+		const source = await fetch("https://www.imdb.com/exports/", {"method": "GET"});
+		const text = await source.text();
+		
+		var parser = new DOMParser();
+		const xmlDoc = parser.parseFromString(text,"text/html");
+		const source_element = xmlDoc.getElementById("__NEXT_DATA__");
+		
+		ExportDetailEdges = JSON.parse(source_element.innerText).props.pageProps.mainColumnData.getExports.edges;
+		
 		communication.listen(listener);
 		communication.send({action:"getStorageDataForContent"});
+
 	}
 }
 
@@ -104,7 +134,7 @@ var communication = function(){
 
 var actions = {
 	showMarks: showMarks,
-	clearMark: clearMark
+	cleashowMarksrMark: clearMark
 };
 
 function listener(message,callback){
