@@ -38,46 +38,39 @@ function parseDataLS(text) {
 	return dataLS;
 }
 
-function findDivParentAndColor(element, color) {
-	if (element.tagName == "DIV") {
-		if (element.parentNode.className.indexOf("knownfor-title") != -1) {
+function markColor(element, color) {
+
+	if (element.childElementCount) {
+		element.parentNode.style.backgroundColor = color;
+	} else {
+		if (element.innerHTML == "") {
 			element.parentNode.style.backgroundColor = color;
 		} else {
-			if (element.className.indexOf("mediaviewer-image-info") == -1) {
+			if (element.parentNode.className.indexOf("ipc-html-content-inner-div") == -1) {
+				element.parentNode.style.backgroundColor = color;
+			} else {
 				element.style.backgroundColor = color;
 			}
 		}
-	} else if (element.tagName == "LI") {
-		element.style.backgroundColor = color;
 	}
-	else {
-		findDivParentAndColor(element.parentNode, color);
-	}
+
 }
 
 function drawColor(data, lsData) {
-
-	console.log(data);
-	console.log(lsData);
-
 	for (var i = 0; i < lsData.length; i++) {
 		var url = lsData[i]['URL'];
 		var title = url.match(/\/title\/tt[^\/]*.?/)[0];
 		var elements = document.querySelectorAll("a[href^='" + title + "']");
 		for (var j = 0; j < elements.length; j++) {
 			var element = elements[j];
-			if (element != undefined && element.childElementCount == 0) {
-				findDivParentAndColor(element, data.color);
+			if (element != undefined) {
+				markColor(element, data.color);
 			}
 		}
 	}
 }
 
 function getLS(data) {
-
-	console.log(ExportDetailEdges);
-	console.log(data);
-
 	for (key in ExportDetailEdges) {
 		let ExportDetailEdge = ExportDetailEdges[key];
 		let status = ExportDetailEdge.node.status.id;
@@ -85,8 +78,6 @@ function getLS(data) {
 			let metadata = ExportDetailEdge.node.listExportMetadata;
 			if (metadata.id == data.ls) {
 				let resultUrl = ExportDetailEdge.node.resultUrl;
-				console.log(resultUrl);
-
 				var xhr = new XMLHttpRequest();
 				xhr.open("GET", resultUrl);
 				xhr.onreadystatechange = function () {
@@ -95,12 +86,10 @@ function getLS(data) {
 					}
 				};
 				xhr.send();
-
 				break;
 			}
 		}
 	}
-
 }
 
 var communication = function () {
@@ -134,7 +123,7 @@ function clearMark(data) {
 	getLS(data);
 }
 
-async function parseExports(){
+async function parseExports() {
 	const source = await fetch("https://www.imdb.com/exports/", { "method": "GET" });
 	const text = await source.text();
 
@@ -144,13 +133,13 @@ async function parseExports(){
 
 	ExportDetailEdges = JSON.parse(source_element.innerText).props.pageProps.mainColumnData.getExports.edges;
 
-	if(document.readyState=="complete"){
+	if (document.readyState == "complete") {
 		init();
 	}
 }
 
-function init(){
-	if(ExportDetailEdges==null){
+function init() {
+	if (ExportDetailEdges == null) {
 		return;
 	}
 	communication.listen(listener);
