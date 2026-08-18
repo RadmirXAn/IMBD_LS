@@ -1,7 +1,7 @@
   {
     "name": "IMBD LS",
-	"manifest_version": 2,
-    "version": "7.1",
+    "manifest_version": 2,
+    "version": "7.2",
     "description": "Маркирует списоки фильмов на сайте www.imdb.com",
     "icons": {
       "16": "./img/16.png",
@@ -9,23 +9,35 @@
       "48": "./img/48.png",
       "128": "./img/128.png"
     },
-	"options_ui": {
-		"page": "options.html",
-		"chrome_style": true
-	},
-    "background": {
-      "scripts": ["./js/background_script.js"]
+    "options_ui": {
+      "page": "options.html",
+      "chrome_style": true
     },
-    "permissions": [ "https://www.imdb.com/*", "https://api.graphql.imdb.com/*", "https://userdataexport-dataexportsbucket-prod.s3.amazonaws.com/*", "activeTab", "webNavigation" ],
+    "background": {
+      "scripts": [
+        "./js/background_script.js"
+      ]
+    },
+    "permissions": [
+      "https://www.imdb.com/*",
+      "https://api.graphql.imdb.com/*",
+      "https://userdataexport-dataexportsbucket-prod.s3.amazonaws.com/*",
+      "activeTab",
+      "webNavigation"
+    ],
     "browser_action": {
       "default_icon": "./img/128.png",
-	  "default_title": "IMBD LS",
+      "default_title": "IMBD LS",
       "default_popup": "popup.html"
     },
-	"content_scripts": [
-    {
-      "matches": [ "https://www.imdb.com/*" ],
-      "js": [ "js/content.js" ]
-    }
-	]
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.imdb.com/*"
+        ],
+        "js": [
+          "js/content.js"
+        ]
+      }
+    ]
   }

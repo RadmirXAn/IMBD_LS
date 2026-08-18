@@ -52,9 +52,9 @@ function getStorageDataForContent(data){
 }
 
 //---Default 1
-var data_first_strat = "imbd_first_start";
-if(localStorage.getItem(data_first_strat)!=data_first_strat){
-	localStorage.setItem(data_first_strat, data_first_strat);
+var data_first_start = "imbd_first_start";
+if(localStorage.getItem(data_first_start)!=data_first_start){
+	localStorage.setItem(data_first_start, data_first_start);
 	setStorageObject({
 		ls053623886:{title:"Watched (Movies)",color:"#81FF82"},
 		ls053626052:{title:"Watched (Series)",color:"#81FF82"},
