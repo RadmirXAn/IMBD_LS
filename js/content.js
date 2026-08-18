@@ -102,12 +102,15 @@ function drawColor(data, lsData) {
 }
 
 function getLS(data) {
+	let findDataLS = false;
+
 	for (key in ExportDetailEdges) {
 		let ExportDetailEdge = ExportDetailEdges[key];
 		let status = ExportDetailEdge.node.status.id;
 		if (status == "READY") {
 			let metadata = ExportDetailEdge.node.listExportMetadata;
 			if (metadata.id == data.ls) {
+				findDataLS = true;
 				let resultUrl = ExportDetailEdge.node.resultUrl;
 				var xhr = new XMLHttpRequest();
 				xhr.open("GET", resultUrl);
@@ -121,7 +124,39 @@ function getLS(data) {
 			}
 		}
 	}
+
+	if(findDataLS==false){
+		console.log(`Please export: ${data.ls}`);
+		startExport(data.ls);
+	}
 }
+
+//---
+let exportOnProgress = [];
+
+async function startExport(ls) {
+
+	if(exportOnProgress[ls] == true){
+		return;
+	}
+
+	exportOnProgress[ls] = true;
+
+	const apiUrl = "https://api.graphql.imdb.com/";
+
+	const response = await fetch(apiUrl, {
+		method: "POST",
+		headers: {
+			"content-type": "application/json",
+			"Accept": "application/graphql+json, application/json"
+		},
+		body: "{\"query\":\"mutation StartListExport($listId: ID!) {\\n  createListExport(input: {listId: $listId}) {\\n    status {\\n      id\\n    }\\n  }\\n}\",\"operationName\":\"StartListExport\",\"variables\":{\"listId\":\""+ls+"\"}}",
+		"referrer": "https://www.imdb.com/"
+	});
+
+	const result = await response.text();
+}
+//---
 
 var communication = function () {
 	var data = {};
