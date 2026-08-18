@@ -126,7 +126,6 @@ function getLS(data) {
 	}
 
 	if(findDataLS==false){
-		console.log(`Please export: ${data.ls}`);
 		startExport(data.ls);
 	}
 }
@@ -139,6 +138,8 @@ async function startExport(ls) {
 	if(exportOnProgress[ls] == true){
 		return;
 	}
+
+	console.log(`Exporting: ${ls}`);
 
 	exportOnProgress[ls] = true;
 
