@@ -39,19 +39,50 @@ function parseDataLS(text) {
 }
 
 function markColor(element, color) {
+	element.style.backgroundColor = color;
+}
 
-	if (element.childElementCount) {
-		element.parentNode.style.backgroundColor = color;
-	} else {
-		if (element.innerHTML == "") {
-			element.parentNode.style.backgroundColor = color;
-		} else {
-			if (element.parentNode.className.indexOf("ipc-html-content-inner-div") == -1) {
-				element.parentNode.style.backgroundColor = color;
-			} else {
-				element.style.backgroundColor = color;
-			}
-		}
+function markByClassName(className, element, color){
+	if(element == null){
+		alert(`Не найден элемент: ${className}`);
+		return false;
+	}
+
+	if(element.className.indexOf(className) == -1){
+		return false;
+	}
+
+	if(markByClassName(className, element.parentElement, color)==false){
+		markColor(element, color);
+		return true;
+	}
+
+	return true;
+}
+
+function checkAndMarkColor(element, color){
+
+	let className = "";
+
+	//Known for
+	className = "ipc-primary-image-list-card";
+	if(element.className.indexOf(className) != -1){
+		markByClassName(className, element, color);
+		return;
+	}
+
+	//Actress
+	className = "ipc-metadata-list-summary-item";
+	if(element.className.indexOf(className) != -1){
+		markByClassName(className, element, color);
+		return;
+	}
+
+	//Recently viewed
+	className = "ipc-poster-card";
+	if(element.className.indexOf("ipc-poster-card") != -1){
+		markByClassName(className, element, color);
+		return;
 	}
 
 }
@@ -64,7 +95,7 @@ function drawColor(data, lsData) {
 		for (var j = 0; j < elements.length; j++) {
 			var element = elements[j];
 			if (element != undefined) {
-				markColor(element, data.color);
+				checkAndMarkColor(element, data.color);
 			}
 		}
 	}
@@ -146,10 +177,8 @@ function init() {
 	communication.send({ action: "getStorageDataForContent" });
 }
 
-if (window.location.href.indexOf("https://www.imdb.com/name/nm") != -1) {
-	parseExports();
-	window.onload = init;
-	const observer = new MutationObserver(init);
-	const config = { attributes: true, childList: true, subtree: true };
-	observer.observe(document.body, config);
-}
+parseExports();
+window.onload = init;
+const observer = new MutationObserver(init);
+const config = { attributes: true, childList: true, subtree: true };
+observer.observe(document.body, config);
