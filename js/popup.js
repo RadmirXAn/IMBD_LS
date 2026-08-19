@@ -47,26 +47,28 @@ window.onload = function () {
 	createMarks(getStorageObject());
 }
 
-function updateExportList(ls, callback) {
+//---
+async function updateExportList(ls, callback) {
 
-	var xhr = new XMLHttpRequest();
-	xhr.open("POST", "https://api.graphql.imdb.com/");
-	xhr.setRequestHeader('Accept', 'application/graphql+json, application/json');
-	xhr.setRequestHeader("Content-Type", "application/json");
-	xhr.onreadystatechange = function () {
+	const apiUrl = "https://api.graphql.imdb.com/";
 
-		if (this.readyState == 4 && this.status == 200) {
-			console.log([ls, this.status]);
-			callback();
-		}
-	};
+	const response = await fetch(apiUrl, {
+		method: "POST",
+		headers: {
+			"content-type": "application/json",
+			"Accept": "application/graphql+json, application/json"
+		},
+		body: "{\"query\":\"mutation StartListExport($listId: ID!) {\\n  createListExport(input: {listId: $listId}) {\\n    status {\\n      id\\n    }\\n  }\\n}\",\"operationName\":\"StartListExport\",\"variables\":{\"listId\":\""+ls+"\"}}",
+		"referrer": "https://www.imdb.com/"
+	});
 
-	xhr.send("{\"query\":\"mutation StartListExport($listId: ID!) {\\n  createListExport(input: {listId: $listId}) {\\n    status {\\n      id\\n    }\\n  }\\n}\",\"operationName\":\"StartListExport\",\"variables\":{\"listId\":\"" + ls + "\"}}");
+	const result = await response.text();
 
+	callback();
 }
+//---
 
 function exportListUpdated() {
-	//window.open('https://www.imdb.com/exports/', '_blank').focus();
 	chrome.tabs.create({ 'url': 'https://www.imdb.com/exports/' }, function (tab) { });
 	window.close();
 }
