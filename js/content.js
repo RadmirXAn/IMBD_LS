@@ -143,19 +143,29 @@ async function startExport(ls) {
 
 	exportOnProgress[ls] = true;
 
-	const apiUrl = "https://api.graphql.imdb.com/";
+const apiUrl = "https://api.graphql.imdb.com/";
 
-	const response = await fetch(apiUrl, {
-		method: "POST",
-		headers: {
-			"content-type": "application/json",
-			"Accept": "application/graphql+json, application/json"
-		},
-		body: "{\"query\":\"mutation StartListExport($listId: ID!) {\\n  createListExport(input: {listId: $listId}) {\\n    status {\\n      id\\n    }\\n  }\\n}\",\"operationName\":\"StartListExport\",\"variables\":{\"listId\":\""+ls+"\"}}",
-		"referrer": "https://www.imdb.com/"
-	});
+const response = await fetch(apiUrl, {
+	mode: "cors",
+	method: "POST",
+	credentials: "include",
+	headers: {
+		"content-type": "application/json",
+		"Accept": "application/graphql+json, application/json",
+		"x-imdb-client-name": "imdb-web-next-localized",
+		"x-imdb-user-language": "en-US",
+		"x-imdb-user-country": "US",
+		"x-imdb-consent-info": "eyJhZ2VTaWduYWwiOiJBRFVMVCIsImRpc2FibGVJQkEiOmZhbHNlLCJkaXNhYmxlUDEzbiI6ZmFsc2UsImlzR2RwciI6ZmFsc2V9"
+	},
+	body: JSON.stringify({
+		query: "mutation StartListExport($listId: ID!) {\n  createListExport(input: {listId: $listId}) {\n    status {\n      id\n    }\n  }\n}",
+		operationName: "StartListExport",
+		variables: { listId: ls }
+	}),
+	referrer: "https://www.imdb.com/"
+});
 
-	const result = await response.text();
+const result = await response.text();
 }
 //---
 
