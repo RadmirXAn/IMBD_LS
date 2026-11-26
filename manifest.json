@@ -1,7 +1,7 @@
   {
     "name": "IMBD LS",
     "manifest_version": 2,
-    "version": "7.4.2",
+    "version": "7.4.3",
     "description": "Маркирует списоки фильмов на сайте www.imdb.com",
     "icons": {
       "16": "./img/16.png",
