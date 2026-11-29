@@ -164,9 +164,7 @@ async function parseExports() {
 
 	ExportDetailEdges = JSON.parse(source_element.innerText).props.pageProps.mainColumnData.getExports.edges;
 
-	if (document.readyState == "complete") {
-		init();
-	}
+	init();
 }
 
 function init() {
