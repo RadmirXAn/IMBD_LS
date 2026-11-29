@@ -40,14 +40,19 @@ chrome.webNavigation.onReferenceFragmentUpdated.addListener(function(){
 communication.listen(action);
 
 var actions = {
-	getStorageDataForContent: getStorageDataForContent
+	getStorageDataForContent: getStorageDataForContent,
+	closeTab: closeTab
 };
 
-function action(message){
-	actions[message.action] ? actions[message.action](message.data) : false;
+function action(message, sender){
+	actions[message.action] ? actions[message.action](message.data, sender) : false;
 }
 
-function getStorageDataForContent(data){
+function closeTab(data, sender){
+	chrome.tabs.remove(sender.tab.id);
+}
+
+function getStorageDataForContent(data, sender){
 	communication.send({action:"showMarks",data:getStorageObject()});
 }
 
@@ -63,3 +68,73 @@ if(localStorage.getItem(data_first_start)!=data_first_start){
 	});
 }
 //---Default 0
+
+//---
+function updateExportLists() {
+	let counter = 1;
+
+	let callback = () => {
+		counter--;
+		if (counter > 0) {
+			return;
+		}
+		exportListUpdated();
+	}
+
+	let data = getStorageObject();
+
+	for (ls in data) {
+		counter++;
+		updateExportList(ls, callback.bind(this));
+	}
+
+	callback();
+}
+
+//---
+async function updateExportList(ls, callback) {
+
+	//
+	const URL = `https://www.imdb.com/list/${ls}/`;
+	chrome.tabs.create({ 'url': URL }, function (tab) { 
+
+		const targetTabId = tab.id;
+
+		// Слушаем изменения состояния вкладок
+		function listener(tabId, changeInfo) {
+			// Проверяем, что обновилась нужная вкладка и страница полностью загрузилась
+			if (tabId === tab.id && changeInfo.status === 'complete') {
+
+				// Удаляем слушатель, чтобы скрипт не выполнился повторно при обновлении страницы
+				chrome.tabs.onUpdated.removeListener(listener);
+
+				// Внедряем скрипт (можно указать файл или строку с кодом)
+				chrome.tabs.executeScript(tab.id, {
+					file: '/js/export_ls.js'
+					//code: 'alert("succes");'
+				});
+
+				// Слушаем закрытие этой конкретной вкладки
+				function onRemovedListener(tabId, removeInfo) {
+					if (tabId === targetTabId) {
+						// Обязательно удаляем слушатель, чтобы не копить утечки памяти
+						chrome.tabs.onRemoved.removeListener(onRemovedListener);
+						callback(); // Уменьшаем счетчик только после закрытия вкладки
+					}
+				}
+
+				chrome.tabs.onRemoved.addListener(onRemovedListener);
+
+				//callback();
+			}
+		}
+
+		chrome.tabs.onUpdated.addListener(listener);
+
+	});
+
+}
+
+function exportListUpdated() {
+	chrome.tabs.create({ 'url': 'https://www.imdb.com/exports/' }, function (tab) { });
+}
