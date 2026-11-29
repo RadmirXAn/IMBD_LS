@@ -102,15 +102,12 @@ function drawColor(data, lsData) {
 }
 
 function getLS(data) {
-	let findDataLS = false;
-
 	for (key in ExportDetailEdges) {
 		let ExportDetailEdge = ExportDetailEdges[key];
 		let status = ExportDetailEdge.node.status.id;
 		if (status == "READY") {
 			let metadata = ExportDetailEdge.node.listExportMetadata;
 			if (metadata.id == data.ls) {
-				findDataLS = true;
 				let resultUrl = ExportDetailEdge.node.resultUrl;
 				var xhr = new XMLHttpRequest();
 				xhr.open("GET", resultUrl);
@@ -124,50 +121,7 @@ function getLS(data) {
 			}
 		}
 	}
-
-	if(findDataLS==false){
-		startExport(data.ls);
-	}
 }
-
-//---
-let exportOnProgress = [];
-
-async function startExport(ls) {
-
-	if(exportOnProgress[ls] == true){
-		return;
-	}
-
-	console.log(`Exporting: ${ls}`);
-
-	exportOnProgress[ls] = true;
-
-const apiUrl = "https://api.graphql.imdb.com/";
-
-const response = await fetch(apiUrl, {
-	mode: "cors",
-	method: "POST",
-	credentials: "include",
-	headers: {
-		"content-type": "application/json",
-		"Accept": "application/graphql+json, application/json",
-		"x-imdb-client-name": "imdb-web-next-localized",
-		"x-imdb-user-language": "en-US",
-		"x-imdb-user-country": "US",
-		"x-imdb-consent-info": "eyJhZ2VTaWduYWwiOiJBRFVMVCIsImRpc2FibGVJQkEiOmZhbHNlLCJkaXNhYmxlUDEzbiI6ZmFsc2UsImlzR2RwciI6ZmFsc2V9"
-	},
-	body: JSON.stringify({
-		query: "mutation StartListExport($listId: ID!) {\n  createListExport(input: {listId: $listId}) {\n    status {\n      id\n    }\n  }\n}",
-		operationName: "StartListExport",
-		variables: { listId: ls }
-	}),
-	referrer: "https://www.imdb.com/"
-});
-
-const result = await response.text();
-}
-//---
 
 var communication = function () {
 	var data = {};
