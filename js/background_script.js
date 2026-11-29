@@ -69,72 +69,74 @@ if(localStorage.getItem(data_first_start)!=data_first_start){
 }
 //---Default 0
 
+
 //---
-function updateExportLists() {
-	let counter = 1;
+async function updateExportLists() {
+	const data = getStorageObject();
+	const listIds = Object.keys(data);
 
-	let callback = () => {
-		counter--;
-		if (counter > 0) {
-			return;
-		}
-		exportListUpdated();
+	// Цикл for...of ждет завершения каждой итерации перед переходом к следующей
+	for (const ls of listIds) {
+		await updateExportList(ls);
 	}
 
-	let data = getStorageObject();
-
-	for (ls in data) {
-		counter++;
-		updateExportList(ls, callback.bind(this));
-	}
-
-	callback();
+	exportListUpdated();
 }
 
 //---
-async function updateExportList(ls, callback) {
+function updateExportList(ls) {
+	return new Promise((resolve) => {
+		const URL = `https://www.imdb.com/list/${ls}/`;
 
-	//
-	const URL = `https://www.imdb.com/list/${ls}/`;
-	chrome.tabs.create({ 'url': URL }, function (tab) { 
+		chrome.tabs.create({ url: URL }, function (tab) {
+			const targetTabId = tab.id;
 
-		const targetTabId = tab.id;
+			// 1. Ждем полной загрузки страницы для внедрения скрипта
+			function onUpdatedListener(tabId, changeInfo) {
+				if (tabId === targetTabId && changeInfo.status === 'complete') {
+					chrome.tabs.onUpdated.removeListener(onUpdatedListener);
 
-		// Слушаем изменения состояния вкладок
-		function listener(tabId, changeInfo) {
-			// Проверяем, что обновилась нужная вкладка и страница полностью загрузилась
-			if (tabId === tab.id && changeInfo.status === 'complete') {
-
-				// Удаляем слушатель, чтобы скрипт не выполнился повторно при обновлении страницы
-				chrome.tabs.onUpdated.removeListener(listener);
-
-				// Внедряем скрипт (можно указать файл или строку с кодом)
-				chrome.tabs.executeScript(tab.id, {
-					file: '/js/export_ls.js'
-					//code: 'alert("succes");'
-				});
-
-				// Слушаем закрытие этой конкретной вкладки
-				function onRemovedListener(tabId, removeInfo) {
-					if (tabId === targetTabId) {
-						// Обязательно удаляем слушатель, чтобы не копить утечки памяти
-						chrome.tabs.onRemoved.removeListener(onRemovedListener);
-						callback(); // Уменьшаем счетчик только после закрытия вкладки
-					}
+					chrome.tabs.executeScript(targetTabId, {
+						file: '/js/export_ls.js'
+					});
 				}
-
-				chrome.tabs.onRemoved.addListener(onRemovedListener);
-
-				//callback();
 			}
-		}
 
-		chrome.tabs.onUpdated.addListener(listener);
+			// 2. Ждем закрытия вкладки (скриптом или пользователем вручную)
+			function onRemovedListener(tabId) {
+				if (tabId === targetTabId) {
+					chrome.tabs.onUpdated.removeListener(onUpdatedListener);
+					chrome.tabs.onRemoved.removeListener(onRemovedListener);
+					resolve(); // Разрешаем Promise — цикл переходит к следующему списку
+				}
+			}
 
+			chrome.tabs.onUpdated.addListener(onUpdatedListener);
+			chrome.tabs.onRemoved.addListener(onRemovedListener);
+		});
 	});
-
 }
 
+//---
 function exportListUpdated() {
-	chrome.tabs.create({ 'url': 'https://www.imdb.com/exports/' }, function (tab) { });
+
+	const URL = 'https://www.imdb.com/exports/';
+
+	chrome.tabs.create({ 'url': URL }, function (tab) {
+
+			const targetTabId = tab.id;
+
+			// Ждем полной загрузки страницы для внедрения скрипта
+			function onUpdatedListener(tabId, changeInfo) {
+				if (tabId === targetTabId && changeInfo.status === 'complete') {
+					chrome.tabs.onUpdated.removeListener(onUpdatedListener);
+
+					chrome.tabs.executeScript(targetTabId, {
+						file: '/js/export_ls_completed.js'
+					});
+				}
+			}
+
+			chrome.tabs.onUpdated.addListener(onUpdatedListener);
+	});
 }
